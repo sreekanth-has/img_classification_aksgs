@@ -10,7 +10,7 @@ on:
 
 env:
   ACR_LOGIN_SERVER: ${{ secrets.ACR_LOGIN_SERVER }}   # e.g. acrimgclassify.azurecr.io
-  IMAGE_NAME: imgclassify
+  IMAGE_NAME: img-classifier
   AKS_CLUSTER_NAME: aks-imgclassify-dev
   AKS_RESOURCE_GROUP: rg-imgclassify-dev
   NAMESPACE: imgclassify

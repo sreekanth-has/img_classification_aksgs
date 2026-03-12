@@ -35,7 +35,8 @@ spec:
         - name: imgclassify
           # Image tag is replaced by GitHub Actions at deploy time
           #image: __ACR_LOGIN_SERVER__/imgclassify:__IMAGE_TAG__kube
-          image: acrimgclassifygs.azurecr.io/img-classifier:1
+          # image: acrimgclassifygs.azurecr.io/img-classifier:1
+          image: __ACR_LOGIN_SERVER__/img-classifier:__IMAGE_TAG__
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
