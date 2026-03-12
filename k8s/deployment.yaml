@@ -1,0 +1,83 @@
+# ---------------------------------------------------------------------------
+# Deployment — Image Classification Service (GPU)
+# Requests 1x NVIDIA GPU and targets the GPU node pool
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imgclassify
+  namespace: imgclassify
+  labels:
+    app: imgclassify
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: imgclassify
+  template:
+    metadata:
+      labels:
+        app: imgclassify
+    spec:
+      # ---------- Schedule on GPU node pool ----------
+      # nodeSelector:
+      #   agentpool: gpupool          # Must match the AKS GPU node pool name
+      # tolerations:
+      #   - key: "sku"
+      #     operator: "Equal"
+      #     value: "gpu"
+      #     effect: "NoSchedule"
+      #   - key: "nvidia.com/gpu"
+      #     operator: "Exists"
+      #     effect: "NoSchedule"
+
+      containers:
+        - name: imgclassify
+          # Image tag is replaced by GitHub Actions at deploy time
+          #image: __ACR_LOGIN_SERVER__/imgclassify:__IMAGE_TAG__kube
+          image: acrimgclassifygs.azurecr.io/img-classifier:1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+
+          # ---------- GPU resource request ----------
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+              # nvidia.com/gpu: "1"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+              # nvidia.com/gpu: "1"
+
+          # ---------- Environment variables ----------
+          env:
+            - name: AZURE_STORAGE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: azure-storage-secret
+                  key: AZURE_STORAGE_CONNECTION_STRING
+                  optional: true
+
+          # ---------- Health probes ----------
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+      restartPolicy: Always

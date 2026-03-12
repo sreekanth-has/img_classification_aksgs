@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.env
+.venv
+venv
+k8s/
+claude.md
+README.md
+*.jpg
+*.png
+*.jpeg
+.dockerignore
